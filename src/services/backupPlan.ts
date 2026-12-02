@@ -1,11 +1,20 @@
 import { planImport, type ImportPlan } from './importPlan'
-import { ACTIVITY_SHEET, APP_LOCK_SHEET, CATEGORIES_SHEET, REMINDER_LOG_SHEET } from './sheetNames'
+import {
+  ACTIVITY_SHEET,
+  APP_LOCK_SHEET,
+  CATEGORIES_SHEET,
+  REMINDER_LOG_SHEET,
+  SMS_INBOX_SHEET
+} from './sheetNames'
 import { parseCsv, restoreCsvFormula, rowsToCsv } from '../utils/csv'
 
 export type RestoreMode = 'replace' | 'merge'
 
-/** The app lock stays on the device: its PIN settings never go into a backup file. */
-export const BACKUP_EXCLUDED_SHEETS: readonly string[] = [APP_LOCK_SHEET]
+/**
+ * The app lock stays on the device: its PIN settings never go into a backup file. The SMS inbox
+ * mirrors the phone's queue for a while: restored, it would bring back SMS handled long ago.
+ */
+export const BACKUP_EXCLUDED_SHEETS: readonly string[] = [APP_LOCK_SHEET, SMS_INBOX_SHEET]
 
 /** Tabs whose first column repeats (a category type, a date): a row is known only when every cell matches. */
 const WHOLE_ROW_KEY_SHEETS = new Set([CATEGORIES_SHEET, REMINDER_LOG_SHEET])

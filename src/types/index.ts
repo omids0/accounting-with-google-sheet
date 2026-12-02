@@ -103,6 +103,7 @@ export type {
   SmsAmountUnit,
   SmsTemplatePart,
   SmsTemplate,
+  SmsIgnoredTemplate,
   SmsTemplateIssue,
   SmsParsedValues,
   SmsMatchCandidate,

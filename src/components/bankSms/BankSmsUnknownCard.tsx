@@ -149,7 +149,17 @@ export default function BankSmsUnknownCard({
         onClose={() => setMenuOpen(false)}
         actions={[
           { id: 'template', label: 'ویرایش قالب', onSelect: () => setTemplateText(body) },
-          { id: 'dismiss', label: 'نادیده', onSelect: dismiss }
+          { id: 'dismiss', label: 'نادیده', onSelect: dismiss },
+          // Personal books only: the hidden kinds live in a tab buildings do not have.
+          ...(templatesApi.canIgnore
+            ? [
+                {
+                  id: 'ignore',
+                  label: 'این نوع پیامک را دیگر نشان نده',
+                  onSelect: () => void templatesApi.ignore(body)
+                }
+              ]
+            : [])
         ]}
       />
 

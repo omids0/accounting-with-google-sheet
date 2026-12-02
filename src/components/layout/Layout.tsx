@@ -13,6 +13,7 @@ import { useBridgeDrain } from '../../hooks/useBridgeDrain'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useLaunchAction } from '../../hooks/useLaunchAction'
 import { useIsDesktop, useIsTablet } from '../../hooks/useMediaQuery'
+import { useSmsInboxSync } from '../../hooks/useSmsInboxSync'
 import { useWorkspaceType } from '../../hooks/useWorkspaceType'
 import { installSelectionHaptics } from '../../utils/haptics'
 import BankSmsQuickMount from '../bankSms/BankSmsQuickMount'
@@ -61,6 +62,7 @@ export default function Layout() {
   } = useLayoutNavigation()
 
   useBankSmsSync()
+  useSmsInboxSync()
   useBridgeDrain()
   useLaunchAction()
   const { mainRef, focusMain } = useMainFocus()
