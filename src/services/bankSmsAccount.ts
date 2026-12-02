@@ -1,3 +1,4 @@
+import { isPositiveFinite } from './bankSmsAmount'
 import type { ConfirmableSms, ReviewedSms } from './bankSmsQueue'
 
 /** Pin an SMS that fits several accounts to one of them; `null` when it cannot be written. */
@@ -19,6 +20,26 @@ export function resolveSmsAccount(entry: ReviewedSms, accountId: string): Confir
     amount,
     result: { kind: 'matched', ...candidate, direction, unit, amount: result.amount, balance, ref }
   }
+}
+
+/**
+ * The SMS as one leg of an own-account transfer: matched, or fitting exactly one account although
+ * its digits name none (an account number on a card-only account). The card already shows that one
+ * account, without a chip to pick; leaving it out of pairing hid the transfer behind two cards.
+ */
+export function pairableSms(entry: ReviewedSms): ConfirmableSms | null {
+  const { result } = entry
+
+  if (result.kind === 'ambiguous' && result.candidates.length !== 1) return null
+
+  const resolved = resolveSmsAccount(entry, initialSmsAccount(entry))
+
+  if (!resolved || !isPositiveFinite(resolved.amount)) return null
+
+  // Digits that fit no saved number are not the user's answer: confirming the pair teaches nothing.
+  return result.kind === 'ambiguous'
+    ? { ...resolved, result: { ...resolved.result, ref: '' } }
+    : resolved
 }
 
 /** The account a card starts with: the matched one, else the first candidate. */
