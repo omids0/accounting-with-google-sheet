@@ -2,6 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useDataRefresh } from '../../hooks/useDataRefresh'
 import { guessTemplate } from '../../services/bankSmsGuess'
+import {
+  createSmsIgnored,
+  deleteSmsIgnored,
+  fetchSmsIgnored,
+  ignoredPartsFrom,
+  type SmsIgnoredWithRow
+} from '../../services/bankSmsIgnored'
 import { sampleRefDigits } from '../../services/bankSmsMatch'
 import { learnSmsRef } from '../../services/bankSmsPrefs'
 import {
@@ -11,16 +18,21 @@ import {
   type SmsTemplateWithRow
 } from '../../services/bankSmsTemplates'
 import { getSettings } from '../../services/settings'
+import { getActiveWorkspaceResolution } from '../../services/workspace'
 import type { SmsTemplate } from '../../types'
 import { requireSpreadsheetId } from '../../utils/authGuard'
 import { confirmDelete } from '../../utils/confirmDelete'
 import { haptic } from '../../utils/haptics'
 import { handleSheetError } from '../../utils/sheetError'
-import { showSuccess } from '../../utils/toast'
+import { showError, showSuccess } from '../../utils/toast'
 
-/** All saved SMS templates of the current spreadsheet, with add/remove. */
+/** Known to be a personal book: an unresolved type must not create «قالب_نادیده» in a building. */
+const isPersonalBook = () => getActiveWorkspaceResolution() === 'personal'
+
+/** All saved SMS templates of the current spreadsheet (and the ignored kinds), with add/remove. */
 export function useSmsTemplates() {
   const [templates, setTemplates] = useState<SmsTemplateWithRow[]>([])
+  const [ignored, setIgnored] = useState<SmsIgnoredWithRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -31,7 +43,14 @@ export function useSmsTemplates() {
 
     setLoading(true)
     try {
-      setTemplates(await fetchSmsTemplates(spreadsheetId))
+      // Ignored kinds exist in personal books only; elsewhere nothing is hidden.
+      const [saved, hidden] = await Promise.all([
+        fetchSmsTemplates(spreadsheetId),
+        isPersonalBook() ? fetchSmsIgnored(spreadsheetId) : []
+      ])
+
+      setTemplates(saved)
+      setIgnored(hidden)
     } catch (err) {
       handleSheetError(err, { fallbackMessage: 'خطا در خواندن قالب‌های پیامک' })
     } finally {
@@ -105,5 +124,63 @@ export function useSmsTemplates() {
     }
   }
 
-  return { templates, loading, saving, reload, add, remove, teachAmount }
+  /** ⋯ «این نوع پیامک را دیگر نشان نده» on an unknown SMS; false when its start is too short. */
+  const ignore = async (body: string): Promise<boolean> => {
+    const spreadsheetId = requireSpreadsheetId()
+    const parts = ignoredPartsFrom(body)
+
+    if (!spreadsheetId) return false
+
+    if (!parts) {
+      showError('متن ثابت این پیامک کوتاه است؛ نمی‌شود نوعش را از بقیه جدا کرد. «نادیده» را بزنید.')
+
+      return false
+    }
+
+    setSaving(true)
+    try {
+      await createSmsIgnored(spreadsheetId, parts)
+      await reload()
+      haptic('light')
+      showSuccess('پیامک‌های این نوع دیگر نمایش داده نمی‌شوند؛ از ⚙ می‌شود برگرداند')
+
+      return true
+    } catch (err) {
+      handleSheetError(err, { fallbackMessage: 'خطا در ذخیره پیامک نادیده' })
+
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const unignore = async (item: SmsIgnoredWithRow) => {
+    const spreadsheetId = requireSpreadsheetId()
+
+    if (!spreadsheetId) return
+
+    try {
+      await deleteSmsIgnored(spreadsheetId, item.rowNumber)
+      await reload()
+      showSuccess('پیامک‌های تازهٔ این نوع دوباره نمایش داده می‌شوند')
+    } catch (err) {
+      handleSheetError(err, { fallbackMessage: 'خطا در برگرداندن پیامک نادیده' })
+    }
+  }
+
+  const canIgnore = isPersonalBook()
+
+  return {
+    templates,
+    ignored,
+    canIgnore,
+    loading,
+    saving,
+    reload,
+    add,
+    remove,
+    teachAmount,
+    ignore,
+    unignore
+  }
 }

@@ -2,6 +2,7 @@
 
 export * from './sheetHeadersActivity'
 export * from './sheetHeadersBuilding'
+export * from './sheetHeadersSms'
 export * from './sheetHeadersVehicle'
 
 export const ACTIVITY_HEADERS = ['آخرین_بازدید', 'آخرین_عملیات']
@@ -9,7 +10,6 @@ export const ACTIVITY_HEADERS = ['آخرین_بازدید', 'آخرین_عملی
 export const APP_LOCK_HEADERS = ['فعال', 'رمز_هش', 'نمک', 'زمان_بروزرسانی']
 
 export const SMS_TEMPLATES_HEADERS = ['شناسه', 'زمان ثبت', 'شناسه حساب', 'نوع', 'واحد', 'الگو']
-
 export const CATEGORIES_HEADERS = ['نوع', 'دسته‌بندی', 'زیردسته']
 
 export const CHECKS_HEADERS = [

@@ -21,6 +21,17 @@ export interface SmsTemplate {
   parts: SmsTemplatePart[]
 }
 
+/**
+ * «این نوع پیامک را دیگر نشان نده»: the start of an unknown SMS up to its first number, every
+ * number a slot (an OTP code is never stored). An SMS no template fits and that starts like this
+ * is dropped from the queue and never sent to the sheet.
+ */
+export interface SmsIgnoredTemplate {
+  id: string
+  createdAt: string
+  parts: SmsTemplatePart[]
+}
+
 export type SmsTemplateIssue =
   | 'amount-missing'
   | 'amount-multiple'

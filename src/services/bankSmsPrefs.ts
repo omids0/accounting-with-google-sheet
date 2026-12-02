@@ -4,8 +4,8 @@ import { DEFAULT_SMS_RANGE_DAYS } from './bankSmsRange'
 import { getItem, setItem } from './storage'
 
 /**
- * Device-level state for bank SMS capture. SMS only reach this phone, so none
- * of it belongs in the shared spreadsheet.
+ * Device-level state for bank SMS capture. SMS only reach this phone; only the queue itself is
+ * mirrored to the sheet («پیامک_ورودی», `bankSmsInbox`), none of this state.
  */
 /** One SMS closed as a part of a payment record (see `bankSmsCoverage`). */
 export interface SmsCoverageEntry {
@@ -31,6 +31,13 @@ export interface BankSmsPrefs {
   lastCategoryBySender: Record<string, { category: string; subCategory: string }>
   /** SMS id → the payment record it was closed as a part of. Nothing of it is in the sheet. */
   smsCoverage: Record<string, SmsCoverageEntry>
+  /** «ارسال پیامک به شیت»: mirror the queue into the «پیامک_ورودی» tab of the personal book. */
+  inboxEnabled: boolean
+  /**
+   * Spreadsheet id → (SMS id → epoch ms this phone put it in that book's inbox tab). Per book:
+   * every personal book gets the unowned SMS, and one book's rows say nothing about another's.
+   */
+  inboxUploaded: Record<string, Record<string, number>>
 }
 
 export const BANK_SMS_PREFS_KEY = 'accounting_bank_sms'
@@ -43,7 +50,9 @@ const DEFAULT_PREFS: BankSmsPrefs = {
   viewDays: DEFAULT_SMS_RANGE_DAYS,
   lastCategory: {},
   lastCategoryBySender: {},
-  smsCoverage: {}
+  smsCoverage: {},
+  inboxEnabled: true,
+  inboxUploaded: {}
 }
 
 export function getBankSmsPrefs(): BankSmsPrefs {
