@@ -1,4 +1,4 @@
-import { isBankLike, normalizeSmsText } from './bankSmsText'
+import { isBankLike, isSmsDate, normalizeSmsText } from './bankSmsText'
 import type {
   SmsMatchCandidate,
   SmsMatchResult,
@@ -105,7 +105,8 @@ function runTemplate(template: SmsTemplate, text: string): TemplateHit | null {
       unit: template.unit,
       amount: parseNumeric(captured('amount')),
       balance: balance === null ? null : parseNumeric(balance),
-      ref: accountRef ? refDigits(accountRef) : ''
+      // A template saved before dotted dates were known may hold the date as its reference.
+      ref: accountRef && !isSmsDate(accountRef) ? refDigits(accountRef) : ''
     },
     literalLength: template.parts.reduce(
       (sum, part) => sum + (part.kind === 'text' ? part.value.trim().length : 0),
@@ -145,7 +146,9 @@ export function sampleRefDigits(parts: SmsTemplatePart[], raw: string): string {
   const match = normalizeSmsText(raw).match(regex)
   const index = roles.indexOf('accountRef')
 
-  return match && index >= 0 ? refDigits(match[index + 1]) : ''
+  const ref = match && index >= 0 ? match[index + 1] : ''
+
+  return ref && !isSmsDate(ref) ? refDigits(ref) : ''
 }
 
 /** Reference digits the user tied to an account (device-local, see bankSmsPrefs). */

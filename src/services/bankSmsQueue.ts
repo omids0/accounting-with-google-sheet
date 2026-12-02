@@ -1,3 +1,4 @@
+import { pairableSms } from './bankSmsAccount'
 import { isPositiveFinite } from './bankSmsAmount'
 import { SMS_RECORD_NOTE } from './bankSmsNote'
 import {
@@ -234,26 +235,26 @@ export function buildReviewItems(
   for (const entry of entries) {
     if (paired.has(entry.sms.id)) continue
 
-    const partner =
-      isConfirmable(entry) && !noPair.has(entry.sms.id)
-        ? entries.find(
+    const free = (item: ReviewedSms) => !paired.has(item.sms.id) && !noPair.has(item.sms.id)
+    const own = free(entry) ? pairableSms(entry) : null
+    const partner = own
+      ? entries
+          .filter(other => other !== entry && free(other))
+          .map(pairableSms)
+          .find(
             other =>
-              other !== entry &&
-              !paired.has(other.sms.id) &&
-              !noPair.has(other.sms.id) &&
-              isConfirmable(other) &&
-              other.result.direction !== entry.result.direction &&
-              other.result.accountId !== entry.result.accountId &&
-              other.amount === entry.amount &&
-              Math.abs(other.sms.receivedAt - entry.sms.receivedAt) <= TRANSFER_WINDOW_MS
+              other !== null &&
+              other.result.direction !== own.result.direction &&
+              other.result.accountId !== own.result.accountId &&
+              other.amount === own.amount &&
+              Math.abs(other.sms.receivedAt - own.sms.receivedAt) <= TRANSFER_WINDOW_MS
           )
-        : undefined
+      : null
 
     const exactLinked = uncoveredLinked(linked, covered)
 
-    if (partner && isConfirmable(entry) && isConfirmable(partner)) {
-      const [debit, credit] =
-        entry.result.direction === 'debit' ? [entry, partner] : [partner, entry]
+    if (own && partner) {
+      const [debit, credit] = own.result.direction === 'debit' ? [own, partner] : [partner, own]
       const legRecord = (leg: ConfirmableSms) =>
         newestRecord(
           findDuplicates(leg, ledger, exactLinked, covered).filter(
