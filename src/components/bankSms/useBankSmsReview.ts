@@ -91,18 +91,18 @@ export function useBankSmsReview(sinceMs: number, building: BuildingSetupData | 
   }, [refresh])
 
   const currency = getCurrency()
-  const { templates, loading: templatesLoading } = templatesApi
+  const { templates, ignored, loading: templatesLoading } = templatesApi
 
-  // Not bank-like and fitting no template: nothing to review, drop it from the native queue.
+  // Not bank-like (or a kind the user hid) and fitting no template: drop it from the native queue.
   useEffect(() => {
     if (templatesLoading) return
 
     const stale = pending
-      .filter(sms => matchSms(sms.body, templates, accounts).kind === 'irrelevant')
+      .filter(sms => matchSms(sms.body, templates, accounts, {}, ignored).kind === 'irrelevant')
       .map(sms => sms.id)
 
     if (stale.length) void dismissSms(stale).then(() => refresh())
-  }, [pending, templates, accounts, templatesLoading, refresh])
+  }, [pending, templates, ignored, accounts, templatesLoading, refresh])
 
   const allItems = useMemo(() => {
     // Prefs change when a template is saved or an SMS confirmed, which also changes these deps.
@@ -111,7 +111,8 @@ export function useBankSmsReview(sinceMs: number, building: BuildingSetupData | 
       templates,
       accounts,
       currency,
-      getBankSmsPrefs().refAccounts
+      getBankSmsPrefs().refAccounts,
+      ignored
     )
     // Records that are a debt/receivable payment (local mirror; none in buildings and shared books),
     // and how much of each the SMS closed so far already covered.
@@ -125,7 +126,7 @@ export function useBankSmsReview(sinceMs: number, building: BuildingSetupData | 
       smsCoverage(Date.now(), new Set(reviewed.map(item => item.sms.id))),
       transfers
     )
-  }, [pending, sinceMs, templates, accounts, currency, ledger, noPair, transfers])
+  }, [pending, sinceMs, templates, ignored, accounts, currency, ledger, noPair, transfers])
   // The SMS waiting out its «نادیده» undo window is already gone from the list.
   const items = allItems.filter(item => item.key !== undoable.pendingId)
 

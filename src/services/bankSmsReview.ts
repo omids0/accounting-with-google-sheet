@@ -2,7 +2,7 @@ import { toAppCurrency, usableSmsAmount, usableSmsBalance } from './bankSmsAmoun
 import { matchSms, type LearnedSmsRefs } from './bankSmsMatch'
 import type { BankSmsItem } from './bankSmsNative'
 import type { ReviewedSms } from './bankSmsQueue'
-import type { CurrencyUnit, SmsTemplate, WalletAccount } from '../types'
+import type { CurrencyUnit, SmsIgnoredTemplate, SmsTemplate, WalletAccount } from '../types'
 
 type MatchAccount = Pick<WalletAccount, 'id' | 'cardNumber' | 'accountNumber' | 'iban'>
 
@@ -17,12 +17,13 @@ export function reviewSms(
   templates: SmsTemplate[],
   accounts: MatchAccount[],
   currency: CurrencyUnit,
-  learned: LearnedSmsRefs = {}
+  learned: LearnedSmsRefs = {},
+  ignored: readonly SmsIgnoredTemplate[] = []
 ): ReviewedSms[] {
   return [...items]
     .sort((a, b) => a.receivedAt - b.receivedAt)
     .map((sms): ReviewedSms => {
-      const result = matchSms(sms.body, templates, accounts, learned)
+      const result = matchSms(sms.body, templates, accounts, learned, ignored)
       const values = result.kind === 'matched' || result.kind === 'ambiguous' ? result : null
 
       if (!values) return { sms, result, amount: null, balance: null }

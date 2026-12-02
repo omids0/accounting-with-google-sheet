@@ -1,5 +1,6 @@
-import { isBankLike, normalizeSmsText } from './bankSmsText'
+import { isBankLike, isSmsDate, normalizeSmsText } from './bankSmsText'
 import type {
+  SmsIgnoredTemplate,
   SmsMatchCandidate,
   SmsMatchResult,
   SmsParsedValues,
@@ -36,6 +37,17 @@ function literalPattern(value: string): string {
   const escaped = trimmed.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&').replace(/ /g, OPTIONAL_SPACE)
 
   return OPTIONAL_SPACE + escaped + OPTIONAL_SPACE
+}
+
+/** `text` (normalised) starts like one of the kinds of SMS the user chose never to see. */
+export function isIgnoredSms(text: string, ignored: readonly SmsIgnoredTemplate[]): boolean {
+  return ignored.some(({ parts }) => {
+    const source = parts
+      .map(part => (part.kind === 'text' ? literalPattern(part.value) : SLOT_PATTERNS.ignore))
+      .join('')
+
+    return parts.length > 0 && new RegExp('^' + source).test(text)
+  })
 }
 
 function lastCapturedIndex(parts: SmsTemplatePart[]): number {
@@ -105,7 +117,8 @@ function runTemplate(template: SmsTemplate, text: string): TemplateHit | null {
       unit: template.unit,
       amount: parseNumeric(captured('amount')),
       balance: balance === null ? null : parseNumeric(balance),
-      ref: accountRef ? refDigits(accountRef) : ''
+      // A template saved before dotted dates were known may hold the date as its reference.
+      ref: accountRef && !isSmsDate(accountRef) ? refDigits(accountRef) : ''
     },
     literalLength: template.parts.reduce(
       (sum, part) => sum + (part.kind === 'text' ? part.value.trim().length : 0),
@@ -145,7 +158,9 @@ export function sampleRefDigits(parts: SmsTemplatePart[], raw: string): string {
   const match = normalizeSmsText(raw).match(regex)
   const index = roles.indexOf('accountRef')
 
-  return match && index >= 0 ? refDigits(match[index + 1]) : ''
+  const ref = match && index >= 0 ? match[index + 1] : ''
+
+  return ref && !isSmsDate(ref) ? refDigits(ref) : ''
 }
 
 /** Reference digits the user tied to an account (device-local, see bankSmsPrefs). */
@@ -173,12 +188,14 @@ function toCandidate(hit: TemplateHit): SmsMatchCandidate {
  * The account comes from the matched template; its card/account digits, or digits
  * the user tied to an account before (`learned`), decide between same-shape templates.
  * When the digits fit none of them the SMS is still offered, as «which account?».
+ * `ignored` only silences SMS no template fits: a known transaction is never hidden.
  */
 export function matchSms(
   raw: string,
   templates: SmsTemplate[],
   accounts: RefAccount[],
-  learned: LearnedSmsRefs = {}
+  learned: LearnedSmsRefs = {},
+  ignored: readonly SmsIgnoredTemplate[] = []
 ): SmsMatchResult {
   const text = normalizeSmsText(raw)
   const accountById = new Map(accounts.map(account => [account.id, account]))
@@ -188,7 +205,9 @@ export function matchSms(
     .filter((hit): hit is TemplateHit => hit !== null && accountById.has(hit.template.accountId))
     .sort((a, b) => b.literalLength - a.literalLength)
 
-  if (!hits.length) return { kind: isBankLike(text) ? 'unknown' : 'irrelevant' }
+  if (!hits.length) {
+    return { kind: isBankLike(text) && !isIgnoredSms(text, ignored) ? 'unknown' : 'irrelevant' }
+  }
 
   const verdicts = hits.map(hit => ({
     hit,

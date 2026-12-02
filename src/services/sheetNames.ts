@@ -33,6 +33,10 @@ export const REMINDERS_SHEET = 'یادآوری'
 export const PUSH_SUBS_SHEET = 'ناتیف'
 export const REMINDER_LOG_SHEET = 'یادآوری_ثبت'
 export const SMS_TEMPLATES_SHEET = 'قالب_پیامک'
+/** Kinds of unknown SMS the user chose never to see (personal books only). */
+export const SMS_IGNORED_SHEET = 'قالب_نادیده'
+/** The phone's bank SMS queue, mirrored for the web; transient, never backed up (personal only). */
+export const SMS_INBOX_SHEET = 'پیامک_ورودی'
 export const TIMESHEETS_SHEET = 'تایم‌شیت‌ها'
 export const TIMESHEET_ENTRIES_SHEET = 'رکوردهای تایم‌شیت'
 /** Transfers between the user's own wallet accounts (personal books only). */
@@ -75,7 +79,9 @@ export const PERSONAL_ONLY_SHEETS: readonly string[] = [
   DANG_SPLIT_EXPENSES_SHEET,
   DANG_SPLIT_ALLOCATIONS_SHEET,
   NET_WORTH_SHEET,
-  TRANSFERS_SHEET
+  TRANSFERS_SHEET,
+  SMS_IGNORED_SHEET,
+  SMS_INBOX_SHEET
 ]
 
 /**

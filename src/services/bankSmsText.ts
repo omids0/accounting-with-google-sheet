@@ -22,9 +22,19 @@ export type SmsToken =
   | { kind: 'text'; value: string }
   | { kind: 'number'; value: string; numberKind: SmsNumberKind }
 
+/** 1405/9/11, 2026-12-02, and dotted 1405.09.11 (Blu) that would otherwise read as a reference. */
+const DATE_PATTERN = String.raw`\d{2,4}[/-]\d{1,2}[/-]\d{1,2}|(?:13|14|20)\d{2}\.\d{1,2}\.\d{1,2}(?![.\d])`
+
+const DATE_RE = new RegExp(`^(?:${DATE_PATTERN})$`)
+
+/** A number the SMS prints as a date, never a card or account reference. */
+export function isSmsDate(value: string): boolean {
+  return DATE_RE.test(value)
+}
+
 /** Order matters: the first alternative that matches at a position wins. */
 const NUMBER_PATTERNS: [SmsNumberKind, string][] = [
-  ['date', String.raw`\d{2,4}[/-]\d{1,2}[/-]\d{1,2}`],
+  ['date', DATE_PATTERN],
   ['time', String.raw`\d{1,2}:\d{2}(?::\d{2})?`],
   // Masked or dotted references: 6104***1234, 1234...5678, ***1234, 205.8000.1234567.1
   ['ref', String.raw`(?:[*xX]+|\.{2,})?\d+(?:(?:[*xX]+|\.+|-)\d+)+|(?:[*xX]+|\.{2,})\d+`],
