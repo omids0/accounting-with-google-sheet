@@ -44,7 +44,7 @@ const REPORT_MENU_GROUPS: { label: string; items: { tab: Tab; label: string }[] 
   },
   {
     label: 'سال‌ها',
-    items: [{ tab: 'report-years', label: 'سال در یک نگاه' }]
+    items: [{ tab: 'report-years', label: 'گزارش سالانه' }]
   }
 ]
 

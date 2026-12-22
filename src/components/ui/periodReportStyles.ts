@@ -1,6 +1,6 @@
 import { cn, cx } from '../../utils/cn'
 
-/** Round 7: the monthly report preview and the «سال در یک نگاه» card. */
+/** Round 7: the monthly report preview and the «گزارش سالانه» card. */
 
 export const periodReportPickerClass = 'flex flex-wrap items-center justify-between gap-3'
 
@@ -71,5 +71,8 @@ export const yearCardCellValueClass =
   'text-[0.95rem] font-extrabold text-text [overflow-wrap:anywhere]'
 
 export const yearCardFactsClass = 'text-[0.78rem] leading-[1.9] text-text'
+
+/** The expandable «جزئیات سال» area inside a year card. */
+export const yearDetailClass = 'flex flex-col gap-3 border-t border-dashed border-border pt-3'
 
 export const yearListClass = 'flex flex-col gap-4'
