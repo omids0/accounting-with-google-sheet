@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { isCategoryExpandable, useCategoryTreeExpansion } from './useCategoryTreeExpansion'
 import { exportCategoryTreeCsv, exportCategoryTreePdf } from '../../../services/categoryTreeExport'
 import {
   loadCategoryTreeReport,
@@ -8,19 +9,11 @@ import {
 } from '../../../services/categoryTreeReport'
 import { getSettings, isConfigured } from '../../../services/settings'
 import { requireAuth } from '../../../utils/authGuard'
-import { isOtherCategory } from '../../../utils/categoryOrdering'
 import { runExport } from '../../../utils/exportFeedback'
 import { handleSheetError } from '../../../utils/sheetError'
 import { useReportDateFilter } from '../ReportToolbar'
 
 export type CategoryTreeFilter = 'all' | 'income' | 'expense'
-
-/** A category whose only subcategory is the «سایر» fallback has nothing to open. */
-function isExpandable(node: CategoryTreeNode): boolean {
-  if (node.children.length > 1) return true
-
-  return node.children.length === 1 && !isOtherCategory(node.children[0].name)
-}
 
 export function useCategoryTreeReport() {
   const [nodes, setNodes] = useState<CategoryTreeNode[]>([])
@@ -29,11 +22,17 @@ export function useCategoryTreeReport() {
 
   const [typeFilter, setTypeFilter] = useState<CategoryTreeFilter>('all')
 
-  const [expandedIds, setExpandedIds] = useState<string[]>([])
-
   const [exporting, setExporting] = useState(false)
 
   const { datePreset, customRange, handleDateFilterChange, dateRange } = useReportDateFilter()
+
+  const visibleNodes = useMemo(
+    () => (typeFilter === 'all' ? nodes : nodes.filter(node => node.type === typeFilter)),
+    [nodes, typeFilter]
+  )
+
+  const { expanded, allExpanded, canToggleAll, toggleNode, toggleAll, collapseAll } =
+    useCategoryTreeExpansion(visibleNodes)
 
   const load = useCallback(async () => {
     if (!isConfigured() || !requireAuth()) return
@@ -47,7 +46,7 @@ export function useCategoryTreeReport() {
       const data = await loadCategoryTreeReport(spreadsheetId, dateRange)
 
       setNodes(data.nodes)
-      setExpandedIds([])
+      collapseAll()
     } catch (err) {
       if (handleSheetError(err, { fallbackMessage: 'خطا در بارگذاری' })) return
     } finally {
@@ -58,11 +57,6 @@ export function useCategoryTreeReport() {
   useEffect(() => {
     load()
   }, [load])
-
-  const visibleNodes = useMemo(
-    () => (typeFilter === 'all' ? nodes : nodes.filter(node => node.type === typeFilter)),
-    [nodes, typeFilter]
-  )
 
   const incomeTotal = useMemo(() => sumCategoryTree(nodes, 'income'), [nodes])
 
@@ -77,23 +71,6 @@ export function useCategoryTreeReport() {
     () => visibleNodes.filter(node => node.type === 'expense'),
     [visibleNodes]
   )
-
-  const expandableNodes = useMemo(() => visibleNodes.filter(isExpandable), [visibleNodes])
-
-  const expanded = useMemo(() => new Set(expandedIds), [expandedIds])
-
-  const allExpanded =
-    expandableNodes.length > 0 && expandableNodes.every(node => expanded.has(node.id))
-
-  const toggleNode = useCallback((id: string) => {
-    setExpandedIds(current =>
-      current.includes(id) ? current.filter(item => item !== id) : [...current, id]
-    )
-  }, [])
-
-  const toggleAll = useCallback(() => {
-    setExpandedIds(allExpanded ? [] : expandableNodes.map(node => node.id))
-  }, [allExpanded, expandableNodes])
 
   const exportCsv = useCallback(() => {
     void runExport(() => exportCategoryTreeCsv(visibleNodes), 'خطا در ساخت خروجی CSV', {
@@ -118,8 +95,8 @@ export function useCategoryTreeReport() {
     expenseNodes,
     incomeTotal,
     expenseTotal,
-    isExpandable,
-    canToggleAll: expandableNodes.length > 0,
+    isExpandable: isCategoryExpandable,
+    canToggleAll,
     loading,
     exporting,
     typeFilter,

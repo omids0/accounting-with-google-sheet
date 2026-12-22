@@ -14,7 +14,20 @@ import { emptyStateClass } from '../../ui/displayStyles'
 import { periodReportEmptyClass, yearListClass } from '../../ui/periodReportStyles'
 import { reportPageClass } from '../../ui/toolsPageStyles'
 
-/** Reports › «سال‌ها»: every past year's «در یک نگاه» card, newest first. */
+/** One year's card; «جزئیات سال» opens inside it and stays open per card. */
+function YearEntry({ review, ended }: { review: YearReview; ended: boolean }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <YearReviewCard
+      review={review}
+      ended={ended}
+      detail={{ open, onToggle: () => setOpen(current => !current) }}
+    />
+  )
+}
+
+/** Reports › «گزارش سالانه»: every past year's «در یک نگاه» card, newest first. */
 export default function YearsReportPage() {
   const revision = useDataRefresh()
   const [reviews, setReviews] = useState<YearReview[] | null>(null)
@@ -55,7 +68,7 @@ export default function YearsReportPage() {
       {reviews.length ? (
         <div className={yearListClass}>
           {reviews.map(review => (
-            <YearReviewCard key={review.year} review={review} ended={review.year < currentYear} />
+            <YearEntry key={review.year} review={review} ended={review.year < currentYear} />
           ))}
         </div>
       ) : (

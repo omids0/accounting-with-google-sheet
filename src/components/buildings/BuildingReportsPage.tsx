@@ -54,7 +54,7 @@ function Stat({ label, amount }: { label: string; amount: number }) {
 /** The reports a building keeps besides this page; each one is the app's own report. */
 const OTHER_REPORTS = [
   { tab: 'report-monthly' as const, label: 'گزارش ماهانه' },
-  { tab: 'report-years' as const, label: 'سال در یک نگاه' },
+  { tab: 'report-years' as const, label: 'گزارش سالانه' },
   { tab: 'search' as const, label: 'جستجو در واحدها، ساکنان و رکوردها' }
 ]
 

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import CategoryTreeNodeRow from './CategoryTreeNodeRow'
 import type { CategoryTreeNode, CategoryTreeType } from '../../../services/categoryTreeReport'
 import { formatPersianNumber } from '../../../utils/formatMoney'
@@ -22,6 +24,10 @@ interface CategoryTreeSectionProps {
   expandedIds: Set<string>
   isExpandable: (node: CategoryTreeNode) => boolean
   onToggle: (id: string) => void
+  /** Optional note line under each category's name. */
+  rowNote?: (node: CategoryTreeNode) => ReactNode
+  /** false when a toolbar above already says how many categories there are. */
+  showCount?: boolean
 }
 
 /**
@@ -36,7 +42,9 @@ export default function CategoryTreeSection({
   showHeader,
   expandedIds,
   isExpandable,
-  onToggle
+  onToggle,
+  rowNote,
+  showCount = true
 }: CategoryTreeSectionProps) {
   if (!nodes.length) return null
 
@@ -45,9 +53,11 @@ export default function CategoryTreeSection({
       {showHeader && (
         <header className={categoryTreeSectionHeaderClass}>
           <h3 className={categoryTreeSectionTitleClass}>{title}</h3>
-          <span className={categoryTreeSectionCountClass}>
-            {formatPersianNumber(nodes.length, { useGrouping: false })} دسته
-          </span>
+          {showCount ? (
+            <span className={categoryTreeSectionCountClass}>
+              {formatPersianNumber(nodes.length, { useGrouping: false })} دسته
+            </span>
+          ) : null}
           <span className={categoryTreeSectionRuleClass} aria-hidden="true" />
           <span className={categoryTreeSectionTotalClass}>
             <MoneyText amount={total} />
@@ -64,6 +74,7 @@ export default function CategoryTreeSection({
             expandable={isExpandable(node)}
             typeTotal={total}
             onToggle={onToggle}
+            note={rowNote?.(node)}
           />
         ))}
       </div>

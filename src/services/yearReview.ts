@@ -2,6 +2,7 @@ import type { ChartsRecords } from './chartsData'
 import { filterByDateRange, sumByCategory } from './dashboardAggregation'
 import { checksClearedIn, installmentsPaidIn } from './monthlyReport'
 import type { NetWorthSnapshot } from './netWorth'
+import { buildPeriodBreakdown, yearMonthStats, type PeriodBreakdown } from './periodBreakdown'
 import { GOAL_LEDGER_SOURCE } from './savingsGoals'
 import type { LedgerEntry } from './walletLedger'
 import type { Check, InstallmentPlan, SavingsGoal } from '../types'
@@ -27,6 +28,12 @@ export interface YearReview {
   checksCleared: number
   /** Titles of goals whose balance first reached the target during the year. */
   goalsReached: string[]
+  /** Income and expense by category and subcategory over the whole year. */
+  breakdown: PeriodBreakdown
+  /** Expense of each Jalali month, Farvardin first. */
+  expenseByMonth: number[]
+  /** Months the year has data for (12, or fewer when records start later): the divisor of a monthly average. */
+  activeMonths: number
 }
 
 export interface YearReviewInput {
@@ -155,6 +162,7 @@ export function buildYearReview(year: number, input: YearReviewInput): YearRevie
   const expenseRecords = filterByDateRange(records.expenseRecords, range, records.expenseDateField)
   const expense = sumAmounts(expenseRecords)
   const reached = goalReachDates(input.goals, input.ledger)
+  const months = yearMonthStats(records, year)
   const span = yearNetWorthSpan(year, input.snapshots, input.todayNetWorth, {
     currentYear: input.currentYear,
     rebuild: input.rebuildNetWorth
@@ -178,7 +186,10 @@ export function buildYearReview(year: number, input: YearReviewInput): YearRevie
 
         return date ? isDateInRange(date, range) : false
       })
-      .map(goal => goal.title)
+      .map(goal => goal.title),
+    breakdown: buildPeriodBreakdown(records, range),
+    expenseByMonth: months.expenseByMonth,
+    activeMonths: months.activeMonths
   }
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import YearReviewDetail from './YearReviewDetail'
 import { closeYearPath } from '../../../routes/paths'
 import { reportWords } from '../../../services/reportWording'
 import type { YearReview } from '../../../services/yearReview'
@@ -58,10 +59,12 @@ interface YearReviewCardProps {
   ended: boolean
   /** ✕ on the dashboard: closes this year's card for this spreadsheet. */
   onDismiss?: () => void
+  /** The reports page only: «جزئیات سال» opens the categories inside this card. */
+  detail?: { open: boolean; onToggle: () => void }
 }
 
 /** «۱۴۰۵ در یک نگاه»: headline numbers, «اشتراک کارت» (PNG) and «بستن سال». */
-export default function YearReviewCard({ review, ended, onDismiss }: YearReviewCardProps) {
+export default function YearReviewCard({ review, ended, onDismiss, detail }: YearReviewCardProps) {
   const navigate = useNavigate()
   const [sharing, setSharing] = useState(false)
   const span = netWorthSpanText(review)
@@ -119,6 +122,17 @@ export default function YearReviewCard({ review, ended, onDismiss }: YearReviewC
         >
           بستن سال
         </button>
+        {detail ? (
+          <button
+            type="button"
+            className={periodReportLinkClass}
+            onClick={detail.onToggle}
+            aria-expanded={detail.open}
+            aria-controls={`year-detail-${review.year}`}
+          >
+            {detail.open ? 'بستن جزئیات سال' : 'جزئیات سال'}
+          </button>
+        ) : null}
         {onDismiss ? (
           <button
             type="button"
@@ -131,6 +145,7 @@ export default function YearReviewCard({ review, ended, onDismiss }: YearReviewC
           </button>
         ) : null}
       </div>
+      {detail?.open ? <YearReviewDetail review={review} /> : null}
     </Card>
   )
 }

@@ -81,6 +81,19 @@ export const categoryTreeLeafDotClass = cx(
 
 export const categoryTreeHeadingRowClass = 'flex min-w-0 flex-1 items-center gap-1.5'
 
+/** Name and count on top, a one-line note (change, average) under them. */
+export const categoryTreeTitleStackClass = 'flex min-w-0 flex-1 flex-col gap-0.5'
+
+export const categoryTreeNoteClass =
+  'numeric flex min-w-0 items-center gap-1 truncate text-[11px] text-muted'
+
+export const categoryTreeChangeClass = (tone: 'good' | 'bad' | 'flat') =>
+  cn(
+    'truncate',
+    tone === 'good' && 'text-[var(--color-income)]',
+    tone === 'bad' && 'text-[var(--color-expense)]'
+  )
+
 export const categoryTreeNameClass = 'min-w-0 truncate text-[16px] font-semibold'
 
 export const categoryTreeCountClass = cx(
