@@ -114,7 +114,7 @@ async function loadGoalsAndLedger(spreadsheetId: string) {
   return { goals, ledger: ledgerRows.map(rowToLedgerEntry) }
 }
 
-/** «سال در یک نگاه» of `years` (all reviewable years when omitted), newest first. */
+/** «گزارش سالانه» of `years` (all reviewable years when omitted), newest first. */
 export async function loadYearReviews(
   settings: AppSettings,
   years?: number[]

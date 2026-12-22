@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { CategoryTreeNode } from '../../../services/categoryTreeReport'
+import { sharePercent } from '../../../services/periodBreakdownText'
 import { formatPersianNumber } from '../../../utils/formatMoney'
 import AppIcon from '../../AppIcon'
 import MoneyDisplay from '../../MoneyDisplay'
@@ -16,8 +17,10 @@ import {
   categoryTreeLeafDotClass,
   categoryTreeNameClass,
   categoryTreeNodeClass,
+  categoryTreeNoteClass,
   categoryTreeRowClass,
   categoryTreeShareLabelClass,
+  categoryTreeTitleStackClass,
   categoryTreeValueGroupClass
 } from '../../ui/categoryTreeStyles'
 
@@ -28,12 +31,8 @@ interface CategoryTreeNodeRowProps {
   /** Total of the node's own type, so every share is read against the same base. */
   typeTotal: number
   onToggle: (id: string) => void
-}
-
-function sharePercent(part: number, whole: number): number {
-  if (whole <= 0) return 0
-
-  return Math.min(100, Math.round((part / whole) * 100))
+  /** A small line under the name: the change against last month, a monthly average. */
+  note?: ReactNode
 }
 
 function formatShare(percent: number): string {
@@ -45,9 +44,19 @@ export default function CategoryTreeNodeRow({
   open,
   expandable,
   typeTotal,
-  onToggle
+  onToggle,
+  note
 }: CategoryTreeNodeRowProps) {
   const share = sharePercent(node.total, typeTotal)
+
+  const heading = (
+    <span className={categoryTreeHeadingRowClass}>
+      <span className={categoryTreeNameClass}>{node.category}</span>
+      <span className={categoryTreeCountClass}>
+        {formatPersianNumber(node.count, { useGrouping: false })}
+      </span>
+    </span>
+  )
 
   const body = (
     <>
@@ -59,12 +68,14 @@ export default function CategoryTreeNodeRow({
         <span className={categoryTreeLeafDotClass} aria-hidden="true" />
       )}
 
-      <span className={categoryTreeHeadingRowClass}>
-        <span className={categoryTreeNameClass}>{node.category}</span>
-        <span className={categoryTreeCountClass}>
-          {formatPersianNumber(node.count, { useGrouping: false })}
+      {note ? (
+        <span className={categoryTreeTitleStackClass}>
+          {heading}
+          <span className={categoryTreeNoteClass}>{note}</span>
         </span>
-      </span>
+      ) : (
+        heading
+      )}
 
       <span className={categoryTreeValueGroupClass}>
         <span className={categoryTreeShareLabelClass()}>{formatShare(share)}</span>

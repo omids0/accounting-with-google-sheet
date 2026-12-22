@@ -4,6 +4,7 @@ import {
   monthlyReportTitle,
   type MonthlyReportData
 } from './monthlyReport'
+import { MONTHLY_BREAKDOWN_STYLES, monthlyBreakdownHtml } from './monthlyReportBreakdownPdf'
 import { reportWords } from './reportWording'
 import { isPersonalWorkspace } from './workspace'
 import { formatMoney, formatMoneyParts, formatPersianNumber } from '../utils/formatMoney'
@@ -112,7 +113,9 @@ export function monthlyReportHtml(report: MonthlyReportData, userName: string | 
     ? `<h2 class="mr-section">بودجه</h2>${report.budgets.map(budgetRow).join('')}`
     : ''
 
-  return `
+  const breakdown = monthlyBreakdownHtml(report.breakdown, words)
+
+  const first = `
     <header class="mr-head">
       <h1>${escapeHtml(monthlyReportTitle(report.monthKey))}</h1>
       ${userName ? `<span>${escapeHtml(userName)}</span>` : ''}
@@ -126,15 +129,21 @@ export function monthlyReportHtml(report: MonthlyReportData, userName: string | 
     ${highlightLine ? `<div class="mr-budget">${escapeHtml(highlightLine)}</div>` : ''}
     <div class="mr-facts">${monthlyReportFacts(report).map(escapeHtml).join(' · ')}</div>
   `
+
+  // The summary keeps its own A4 page so the details start on page two.
+  return breakdown ? `<div class="mr-page">${first}</div>${breakdown}` : first
 }
 
-/** One A4 page; «اشتراک PDF» opens the share sheet on Android, «ذخیره» only saves. */
+/** The summary page, plus a second page of categories when the month has records; «اشتراک PDF» opens the share sheet on Android, «ذخیره» only saves. */
 export async function saveMonthlyReportPdf(
   report: MonthlyReportData,
   userName: string | null,
   share: boolean
 ): Promise<string | null> {
-  const blob = await renderHtmlPdf(monthlyReportHtml(report, userName), STYLES)
+  const blob = await renderHtmlPdf(
+    monthlyReportHtml(report, userName),
+    STYLES + MONTHLY_BREAKDOWN_STYLES
+  )
 
   return saveExportFile(monthlyReportFileName(report.monthKey), blob, { share })
 }

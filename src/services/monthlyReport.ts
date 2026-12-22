@@ -4,6 +4,7 @@ import { filterByDateRange, sumByCategory } from './dashboardAggregation'
 import { monthHighlights, type MonthHighlights } from './monthlyReportHighlights'
 import type { NetWorthSnapshot } from './netWorth'
 import { netWorthAtMonthEnd, type NetWorthBasis } from './netWorthMonthEnd'
+import { buildPeriodBreakdown, type PeriodBreakdown } from './periodBreakdown'
 import { isRecurringBorn } from './recurring'
 import type { CategoryBudget, Check, InstallmentPlan } from '../types'
 import {
@@ -43,6 +44,8 @@ export interface MonthlyReportData {
   recurringPosted: number
   /** Where the month's spending went by counterparty and item; both empty when unknown. */
   highlights: MonthHighlights
+  /** Income and expense by category and subcategory, with last month's totals to compare. */
+  breakdown: PeriodBreakdown
 }
 
 export interface MonthlyReportInput {
@@ -155,7 +158,12 @@ export function buildMonthlyReport(monthKey: string, input: MonthlyReportInput):
       netWorth && netWorth.basis !== 'today' && previous ? netWorth.value - previous.value : null,
     recurringPosted: [...income, ...expense].filter(record => isRecurringBorn(record.values))
       .length,
-    highlights: monthHighlights(expense)
+    highlights: monthHighlights(expense),
+    breakdown: buildPeriodBreakdown(
+      records,
+      range,
+      getJalaliMonthRange(previousJalaliMonthKey(monthKey)) ?? undefined
+    )
   }
 }
 

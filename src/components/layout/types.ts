@@ -202,7 +202,7 @@ export const TAB_TITLES: Record<Tab, string> = {
   'report-installments': 'گزارش اقساط',
   'report-checks': 'گزارش چک‌ها',
   'report-monthly': 'گزارش ماهانه',
-  'report-years': 'سال در یک نگاه',
+  'report-years': 'گزارش سالانه',
   timesheets: 'تایم‌شیت',
   'timesheet-detail': 'جزئیات تایم‌شیت',
   about: 'درباره',

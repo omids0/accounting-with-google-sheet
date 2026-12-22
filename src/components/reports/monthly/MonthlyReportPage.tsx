@@ -39,6 +39,7 @@ import {
   periodReportPickerLabelClass
 } from '../../ui/periodReportStyles'
 import { reportPageClass } from '../../ui/toolsPageStyles'
+import PeriodBreakdownCards from '../breakdown/PeriodBreakdownCards'
 
 /** «گزارش ماهانه»: any past month as the one-page PDF, shared or saved. */
 export default function MonthlyReportPage() {
@@ -134,6 +135,8 @@ export default function MonthlyReportPage() {
       </Card>
 
       <MonthlyReportPreview report={report} owner={getUserName()} />
+
+      <PeriodBreakdownCards breakdown={report.breakdown} compare={{ kind: 'month' }} />
 
       <div className={periodReportActionsClass}>
         <Button

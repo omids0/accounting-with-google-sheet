@@ -21,7 +21,8 @@ const report: MonthlyReportData = {
   netWorthBasis: 'snapshot',
   netWorthChange: 100_000,
   recurringPosted: 4,
-  highlights: { counterparties: [], item: '' }
+  highlights: { counterparties: [], item: '' },
+  breakdown: { income: [], expense: [], incomeTotal: 0, expenseTotal: 0, previous: {} }
 }
 
 describe('reportWords', () => {

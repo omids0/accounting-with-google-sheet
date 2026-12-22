@@ -8,10 +8,12 @@ const PLOT_HEIGHT = 96
 /** One bar per month for a single item (12 months), all in one tone. */
 export default function LineItemMonthBars({
   history,
-  tone
+  tone,
+  label = 'مبلغ ماهانه این قلم'
 }: {
   history: { month: string; total: number }[]
   tone: 'income' | 'expense'
+  label?: string
 }) {
   const hidden = useIsAmountsHidden()
 
@@ -21,10 +23,7 @@ export default function LineItemMonthBars({
   const labelled = new Set([history.findIndex(entry => entry.total === max), history.length - 1])
 
   return (
-    <ul
-      className="m-0 flex list-none items-end justify-between gap-1.5 p-0"
-      aria-label="مبلغ ماهانه این قلم"
-    >
+    <ul className="m-0 flex list-none items-end justify-between gap-1.5 p-0" aria-label={label}>
       {history.map((entry, index) => {
         const month = formatJalaliMonthLabel(entry.month).split(' ')[0]
 

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import CategoryTreeSection from './categoryTree/CategoryTreeSection'
 import CategoryTreeSummary from './categoryTree/CategoryTreeSummary'
+import CategoryTreeToolbar from './categoryTree/CategoryTreeToolbar'
 import {
   useCategoryTreeReport,
   type CategoryTreeFilter
@@ -10,7 +11,6 @@ import ReportDateFilterBar from './ReportDateFilterBar'
 import { useRegisterPageSpeedDial } from '../../hooks/usePageSpeedDial'
 import { getSettings, isConfigured } from '../../services/settings'
 import { cn } from '../../utils/cn'
-import { formatPersianNumber } from '../../utils/formatMoney'
 import AppIcon from '../AppIcon'
 import { InstallmentCardListSkeleton } from '../skeleton'
 import SpeedDialIcon from '../SpeedDialIcon'
@@ -18,14 +18,7 @@ import TransactionTypeSegment, {
   type TransactionTypeSegmentOption
 } from '../TransactionTypeSegment'
 import Card from '../ui/Card'
-import {
-  categoryTreeCaptionClass,
-  categoryTreeEmptyClass,
-  categoryTreeEmptyIconClass,
-  categoryTreeToggleAllClass,
-  categoryTreeToggleIconClass,
-  categoryTreeToolbarClass
-} from '../ui/categoryTreeStyles'
+import { categoryTreeEmptyClass, categoryTreeEmptyIconClass } from '../ui/categoryTreeStyles'
 import { dashboardPageClass } from '../ui/chartStyles'
 import { emptyStateClass } from '../ui/displayStyles'
 import { dashboardTransactionSegmentClass } from '../ui/recordsStyles'
@@ -113,24 +106,12 @@ export default function CategoryTreeReportPage() {
           ariaLabel="نوع درختواره"
         />
 
-        <div className={categoryTreeToolbarClass}>
-          <button
-            type="button"
-            className={categoryTreeToggleAllClass}
-            onClick={tree.toggleAll}
-            disabled={!tree.canToggleAll}
-            aria-label={tree.allExpanded ? 'بستن همه دسته‌ها' : 'باز کردن همه دسته‌ها'}
-          >
-            <span className={categoryTreeToggleIconClass(tree.allExpanded)} aria-hidden="true">
-              <AppIcon name="chevron-down" size={14} />
-            </span>
-            {tree.allExpanded ? 'بستن همه' : 'باز کردن همه'}
-          </button>
-
-          <p className={categoryTreeCaptionClass}>
-            {formatPersianNumber(tree.nodes.length, { useGrouping: false })} دسته
-          </p>
-        </div>
+        <CategoryTreeToolbar
+          allExpanded={tree.allExpanded}
+          canToggleAll={tree.canToggleAll}
+          count={tree.nodes.length}
+          onToggleAll={tree.toggleAll}
+        />
 
         {tree.loading && !tree.nodes.length ? (
           <InstallmentCardListSkeleton count={3} />
